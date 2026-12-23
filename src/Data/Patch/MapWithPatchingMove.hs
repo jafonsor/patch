@@ -1,3 +1,4 @@
+{-# LANGUAGE LambdaCase, TypeFamilies #-}
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE UndecidableInstances #-}
 
@@ -39,8 +40,8 @@ module Data.Patch.MapWithPatchingMove
   , Fixup (..)
   ) where
 
+import Control.Lens qualified as PL
 import Control.Lens ((<&>))
-import Control.Lens.TH (makeWrapped)
 import Data.Align (align)
 import Data.Foldable (toList)
 import Data.Function
@@ -492,4 +493,7 @@ instance
   mempty = PatchMapWithPatchingMove mempty
   mappend = (<>)
 
-makeWrapped ''PatchMapWithPatchingMove
+instance (t ~ PatchMapWithPatchingMove k' p') => PL.Rewrapped (PatchMapWithPatchingMove k p) t
+instance PL.Wrapped (PatchMapWithPatchingMove k p) where
+  type Unwrapped (PatchMapWithPatchingMove k p) = Map k (NodeInfo k p)
+  _Wrapped' = PL.iso unPatchMapWithPatchingMove PatchMapWithPatchingMove

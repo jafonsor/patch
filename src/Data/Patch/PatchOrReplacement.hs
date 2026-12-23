@@ -1,3 +1,4 @@
+{-# LANGUAGE LambdaCase, TypeFamilies #-}
 {-# LANGUAGE CPP #-}
 {-# LANGUAGE UndecidableInstances #-}
 
@@ -10,7 +11,7 @@ module Data.Patch.PatchOrReplacement
   , traversePatchOrReplacement
   ) where
 
-import Control.Lens.TH (makePrisms)
+import Control.Lens qualified as PL
 import GHC.Generics
 
 import Data.Patch
@@ -68,4 +69,11 @@ instance (Semigroup p, Patch p) => Semigroup (PatchOrReplacement p) where
     (PatchOrReplacement_Patch a, PatchOrReplacement_Replacement b) -> PatchOrReplacement_Replacement $ applyAlways a b
     (PatchOrReplacement_Replacement a, _) -> PatchOrReplacement_Replacement a
 
-makePrisms ''PatchOrReplacement
+_PatchOrReplacement_Patch :: PL.Prism' (PatchOrReplacement p) p
+_PatchOrReplacement_Patch = PL.prism' PatchOrReplacement_Patch $ \case
+  PatchOrReplacement_Patch p -> Just p
+  _ -> Nothing
+_PatchOrReplacement_Replacement :: PL.Prism' (PatchOrReplacement p) (PatchTarget p)
+_PatchOrReplacement_Replacement = PL.prism' PatchOrReplacement_Replacement $ \case
+  PatchOrReplacement_Replacement t -> Just t
+  _ -> Nothing

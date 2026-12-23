@@ -1,3 +1,4 @@
+{-# LANGUAGE LambdaCase, TypeFamilies #-}
 {-# LANGUAGE CPP #-}
 
 -- |
@@ -6,6 +7,7 @@
 -- Patches of this sort allow for insert/update or delete of associations.
 module Data.Patch.IntMap where
 
+import Control.Lens qualified as PL
 import Control.Lens hiding (FoldableWithIndex, FunctorWithIndex, TraversableWithIndex)
 #if !MIN_VERSION_lens(5,0,0)
 import Control.Lens qualified as L
@@ -32,7 +34,10 @@ newtype PatchIntMap a = PatchIntMap {unPatchIntMap :: IntMap (Maybe a)}
 -- precedence.
 deriving newtype instance Semigroup (PatchIntMap v)
 
-makeWrapped ''PatchIntMap
+instance (t ~ PatchIntMap a') => PL.Rewrapped (PatchIntMap a) t
+instance PL.Wrapped (PatchIntMap a) where
+  type Unwrapped (PatchIntMap a) = IntMap (Maybe a)
+  _Wrapped' = PL.iso unPatchIntMap PatchIntMap
 
 -- | Apply the insertions or deletions to a given 'IntMap'.
 instance Patch (PatchIntMap a) where

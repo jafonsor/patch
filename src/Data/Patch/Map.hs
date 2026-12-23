@@ -1,3 +1,4 @@
+{-# LANGUAGE LambdaCase, TypeFamilies #-}
 {-# LANGUAGE CPP #-}
 
 -- |
@@ -7,6 +8,7 @@
 -- deletions.
 module Data.Patch.Map where
 
+import Control.Lens qualified as PL
 import Control.Lens hiding (FoldableWithIndex, FunctorWithIndex, TraversableWithIndex)
 import Data.Foldable (toList)
 import Data.Foldable.WithIndex
@@ -56,7 +58,10 @@ instance Ord k => Patch (PatchMap k v) where
         Nothing -> Just ()
         Just _ -> Nothing
 
-makeWrapped ''PatchMap
+instance (t ~ PatchMap k' v') => PL.Rewrapped (PatchMap k v) t
+instance PL.Wrapped (PatchMap k v) where
+  type Unwrapped (PatchMap k v) = Map k (Maybe v)
+  _Wrapped' = PL.iso unPatchMap PatchMap
 
 instance FunctorWithIndex k (PatchMap k)
 instance FoldableWithIndex k (PatchMap k)

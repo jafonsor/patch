@@ -1,3 +1,4 @@
+{-# LANGUAGE LambdaCase, TypeFamilies #-}
 {-# LANGUAGE CPP #-}
 
 -- |
@@ -51,6 +52,7 @@ module Data.Patch.MapWithMove
 
 -- already a transparent synonym
 
+import Control.Lens qualified as PL
 import Control.Lens hiding (FoldableWithIndex, FunctorWithIndex, TraversableWithIndex)
 import Data.Coerce
 import Data.Foldable.WithIndex
@@ -316,6 +318,15 @@ bitraverseFrom fk fv =
     . PM.bitraverseFrom fk (\ ~Proxy -> pure Proxy) fv
     . coerce
 
-makeWrapped ''PatchMapWithMove
-makeWrapped ''NodeInfo
-makeWrapped ''From
+instance (t ~ PatchMapWithMove k' v') => PL.Rewrapped (PatchMapWithMove k v) t
+instance PL.Wrapped (PatchMapWithMove k v) where
+  type Unwrapped (PatchMapWithMove k v) = PatchMapWithPatchingMove k (Proxy v)
+  _Wrapped' = PL.iso unPatchMapWithMove' PatchMapWithMove'
+instance (t ~ NodeInfo k' v') => PL.Rewrapped (NodeInfo k v) t
+instance PL.Wrapped (NodeInfo k v) where
+  type Unwrapped (NodeInfo k v) = PM.NodeInfo k (Proxy v)
+  _Wrapped' = PL.iso unNodeInfo' NodeInfo'
+instance (t ~ From k' v') => PL.Rewrapped (From k v) t
+instance PL.Wrapped (From k v) where
+  type Unwrapped (From k v) = PM.From k (Proxy v)
+  _Wrapped' = PL.iso unFrom' From'
